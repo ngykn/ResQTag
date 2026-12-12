@@ -14,18 +14,6 @@ If something happens to you and you can't talk, whoever finds you can scan the c
 
 Nothing gets sent anywhere. All the data lives in your browser and gets baked straight into the QR code.
 
-## Files
-
-- `index.html` — the page structure
-- `styles.css` — all the look and feel
-- `script.js` — the logic (form handling, QR generation, download, print)
-
-Keep these three in the same folder — `index.html` loads the other two as relative files.
-
-## Running it
-
-Just open `index.html` in a browser. No build step, no install, nothing to run.
-
 ## Notes
 
 - The QR code holds plain text, so anyone who scans it can read your info — don't put anything in there you wouldn't want a stranger to see.
