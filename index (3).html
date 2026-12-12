@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ResQTag — Emergency QR Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo">
+    <div class="logo-dot"></div>
+      Res<span>Q</span>Tag
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <div class="step-tabs">
+    <div class="step-tab active" id="tab-1">Personal</div>
+    <div class="step-tab" id="tab-2">Medical</div>
+    <div class="step-tab" id="tab-3">QR Code</div>
+  </div>
+
+  <!-- PAGE 1: PERSONAL -->
+  <div class="page active" id="page-1">
+    <div class="page-head">
+      <h2>Personal <span>Info</span></h2>
+      <p>// basic identification for first responders</p>
+    </div>
+
+    <div class="section-label">Identity</div>
+    <label>Full Name *</label>
+    <input type="text" id="f-name" placeholder="Juan dela Cruz"/>
+    <div class="two-col">
+      <div>
+        <label>Blood Type *</label>
+        <select id="f-blood">
+          <option value="">Select…</option>
+          <option>A+</option><option>A-</option>
+          <option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option>
+          <option>O+</option><option>O-</option>
+          <option>Unknown</option>
+        </select>
+      </div>
+      <div>
+        <label>Date of Birth</label>
+        <input type="date" id="f-dob"/>
+      </div>
+    </div>
+
+    <div class="section-label">Emergency Contacts</div>
+    <label>Primary Contact Name</label>
+    <input type="text" id="f-c1name" placeholder="Maria dela Cruz"/>
+    <div class="two-col">
+      <div>
+        <label>Relationship</label>
+        <input type="text" id="f-c1rel" placeholder="Mother"/>
+      </div>
+      <div>
+        <label>Phone</label>
+        <input type="tel" id="f-c1phone" placeholder="+63 912 345 6789"/>
+      </div>
+    </div>
+    <label>Secondary Contact Name</label>
+    <input type="text" id="f-c2name" placeholder="Pedro dela Cruz"/>
+    <div class="two-col">
+      <div>
+        <label>Relationship</label>
+        <input type="text" id="f-c2rel" placeholder="Father"/>
+      </div>
+      <div>
+        <label>Phone</label>
+        <input type="tel" id="f-c2phone" placeholder="+63 917 987 6543"/>
+      </div>
+    </div>
+
+    <div class="err" id="err-1"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goTo(2)">Continue →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: MEDICAL -->
+  <div class="page" id="page-2">
+    <div class="page-head">
+      <h2>Medical <span>Info</span></h2>
+      <p>// critical health data for first responders</p>
+    </div>
+
+    <div class="section-label">Alerts</div>
+    <label>Known Allergies</label>
+    <input type="text" id="f-allergies" placeholder="Penicillin, Shellfish… or None"/>
+    <label>Medical Conditions</label>
+    <input type="text" id="f-conditions" placeholder="Asthma, Diabetes… or None"/>
+
+    <div class="section-label">Medications</div>
+    <label>Current Medications</label>
+    <textarea id="f-meds" placeholder="Metformin 500mg twice daily, Ventolin inhaler…"></textarea>
+
+    <div class="section-label">Other</div>
+    <label>Organ Donor</label>
+    <select id="f-donor">
+      <option value="">Prefer not to say</option>
+      <option>Yes</option>
+      <option>No</option>
+    </select>
+    <label>Notes for First Responders</label>
+    <textarea id="f-notes" placeholder="Wears contact lenses, has pacemaker, speaks Filipino…"></textarea>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="goTo(1)">← Back</button>
+      <button class="btn btn-primary" onclick="generateQR()">Generate QR →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3: QR -->
+  <div class="page" id="page-3">
+    <div class="page-head">
+      <h2>Your <span>QR Code</span></h2>
+      <p>// all data encoded inside — works 100% offline</p>
+    </div>
+
+    <div class="qr-card">
+      <div class="qr-box">
+        <div id="qr-output"></div>
+      </div>
+      <div class="qr-patient-name" id="qr-name">—</div>
+      <div class="qr-patient-meta" id="qr-dob"></div>
+      <div class="qr-blood-tag" id="qr-blood">—</div>
+      <div class="info-chips" id="qr-chips"></div>
+    </div>
+
+    <div class="qr-action-row">
+      <button class="btn btn-secondary" onclick="downloadQR()">⬇ Download</button>
+      <button class="btn btn-primary" onclick="printQR()">🖨 Print Card</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-secondary" style="margin-top:10px" onclick="goTo(1)">← Edit Details</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- PRINT ZONE — only visible on print -->
+<div id="print-zone">
+  <div class="print-card">
+    <div class="print-logo">ResQTag</div>
+    <div class="print-qr-wrap">
+      <div id="print-qr"></div>
+    </div>
+    <div class="print-name" id="pr-name"></div>
+    <div class="print-blood" id="pr-blood"></div>
+    <div class="print-footer">
+      Scan QR code for full emergency information<br/>
+      Generated by ResQTag - ZombieManila
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+<footer>
+    <h6>©2026 Kian Engay. All Rights Reserved.</h6>
+</footer>
+</body>
+</html>
